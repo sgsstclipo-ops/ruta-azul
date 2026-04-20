@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Ruta Azul — Cobros</title>
+<style>
+:root {
+  --az: #1a56db; --az2: #1239a0; --azl: #e8f0fe;
+  --vd: #0d7e4a; --vdl: #e6f7ee;
+  --rj: #c0392b; --rjl: #fdecea;
+  --am: #b45309; --aml: #fef3c7;
+  --gr: #6b7280; --grl: #f3f4f6;
+  --bd: #e5e7eb; --tx: #111827; --tx2: #6b7280;
+  --bg: #f0f2f5; --wh: #ffffff;
+  --rad: 10px; --sh: 0 1px 3px rgba(0,0,0,0.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh}
+
+.hdr{background:var(--az);color:#fff;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.hdr-t{font-size:16px;font-weight:700}
+.hdr-s{font-size:11px;opacity:.75;margin-top:1px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}
+.dot-on{background:#4ade80}.dot-off{background:#f87171}
+.st{font-size:11px;opacity:.9;display:flex;align-items:center}
+
+.tabs{display:flex;background:#fff;border-bottom:1px solid var(--bd);position:sticky;top:58px;z-index:40}
+.tab{flex:1;padding:12px 4px;font-size:12px;font-weight:600;text-align:center;color:var(--tx2);border:none;background:none;cursor:pointer;border-bottom:2.5px solid transparent;transition:all .15s}
+.tab.active{color:var(--az);border-bottom-color:var(--az)}
+
+.main{padding:14px;max-width:480px;margin:0 auto}
+.sec{display:none}.sec.on{display:block}
+
+.card{background:#fff;border-radius:var(--rad);box-shadow:var(--sh);padding:15px;margin-bottom:13px}
+.ct{font-size:12px;font-weight:700;color:var(--tx2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:13px}
+
+.f{margin-bottom:12px}
+.f label{display:block;font-size:12px;font-weight:600;color:var(--tx2);margin-bottom:4px}
+.f input,.f select{width:100%;padding:10px 12px;font-size:15px;border:1.5px solid var(--bd);border-radius:8px;background:#fff;color:var(--tx);font-family:inherit;transition:border-color .15s;-webkit-appearance:none}
+.f input:focus,.f select:focus{outline:none;border-color:var(--az);box-shadow:0 0 0 3px rgba(26,86,219,.1)}
+.f input.er,.f select.er{border-color:var(--rj)}
+.em{font-size:11px;color:var(--rj);margin-top:3px;display:none}.em.on{display:block}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+
+.res{background:var(--azl);border-radius:8px;padding:11px 13px;margin-bottom:13px;display:none}
+.res-r{display:flex;justify-content:space-between;font-size:13px;padding:2px 0}
+.res-r .rl{color:#374151}.res-r .rv{font-weight:700;color:var(--az2)}
+.res-r.tot .rv{font-size:17px;color:var(--vd)}
+
+.btn{width:100%;padding:12px;font-size:14px;font-weight:700;border:none;border-radius:8px;cursor:pointer;font-family:inherit;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.b-az{background:var(--az);color:#fff}.b-az:hover{background:var(--az2)}.b-az:active{transform:scale(.98)}.b-az:disabled{background:#9ca3af;cursor:not-allowed;transform:none}
+.b-vd{background:var(--vd);color:#fff}.b-vd:hover{background:#0a6039}.b-vd:active{transform:scale(.98)}.b-vd:disabled{background:#9ca3af;cursor:not-allowed;transform:none}
+.b-am{background:#d97706;color:#fff}.b-am:hover{background:#b45309}.b-am:active{transform:scale(.98)}.b-am:disabled{background:#9ca3af;cursor:not-allowed;transform:none}
+
+.sp{width:17px;height:17px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.al{border-radius:8px;padding:11px 13px;margin-bottom:12px;display:none;font-size:13px;font-weight:600}
+.al-ok{background:var(--vdl);color:var(--vd)}.al-er{background:var(--rjl);color:var(--rj)}.al.on{display:block}
+
+/* Búsqueda */
+.cc{border:1.5px solid var(--bd);border-radius:8px;padding:11px 13px;margin-bottom:8px;cursor:pointer;transition:all .15s}
+.cc:hover,.cc.sel{border-color:var(--az);background:var(--azl)}
+.cn{font-size:15px;font-weight:700}.ci{font-size:12px;color:var(--tx2);margin-top:2px}
+.cs{display:inline-block;margin-top:5px;background:var(--aml);color:var(--am);font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px}
+.nores{text-align:center;padding:18px;color:var(--tx2);font-size:13px}
+
+/* Resumen día */
+.pi{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--grl)}
+.pi:last-child{border-bottom:none}
+.pin{font-size:14px;font-weight:600}.pim{font-size:11px;color:var(--tx2)}
+.piv{font-size:14px;font-weight:700;color:var(--vd)}
+.piv.gasto{color:var(--rj)}
+.stat-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat-b{text-align:center;padding:12px;border-radius:8px}
+.stat-n{font-size:22px;font-weight:700;margin-bottom:2px}
+.stat-l{font-size:11px;color:var(--tx2)}
+
+/* Planilla */
+.plan-sec{background:var(--grl);border-radius:8px;padding:11px 13px;margin-bottom:10px}
+.plan-lbl{font-size:11px;font-weight:700;color:var(--tx2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em}
+.plan-auto{font-size:12px;color:var(--tx2);background:#fff;border:1px dashed var(--bd);border-radius:6px;padding:8px 10px;margin-bottom:10px}
+.plan-auto span{font-weight:600;color:var(--tx)}
+
+/* Config */
+.cfg-warn{background:#fffbeb;border:1.5px solid #fbbf24;border-radius:8px;padding:11px 13px;font-size:13px;color:#78350f;margin-bottom:13px;display:none}
+.cfg-warn.on{display:block}
+.b-cfg{width:100%;padding:10px;font-size:13px;font-weight:600;border:1.5px solid var(--bd);border-radius:8px;background:#fff;cursor:pointer;font-family:inherit;margin-top:8px;color:var(--tx)}
+
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:#1e293b;color:#fff;padding:9px 20px;border-radius:99px;font-size:13px;font-weight:600;transition:transform .25s cubic-bezier(.34,1.56,.64,1);z-index:999;white-space:nowrap;pointer-events:none}
+.toast.on{transform:translateX(-50%) translateY(0)}
+
+.divider{height:1px;background:var(--bd);margin:14px 0}
+.tag-nuevo{display:inline-block;background:var(--azl);color:var(--az2);font-size:10px;font-weight:700;padding:1px 7px;border-radius:99px;margin-left:6px;vertical-align:middle}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div>
+    <div class="hdr-t">Ruta Azul — Cobros</div>
+    <div class="hdr-s">Yeison de la Asunción</div>
+  </div>
+  <div class="st" id="st"><span class="dot dot-off"></span>Sin conectar</div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="sw('nuevo')">+ Cliente</button>
+  <button class="tab" onclick="sw('pago')">Pago</button>
+  <button class="tab" onclick="sw('planilla')">Planilla</button>
+  <button class="tab" onclick="sw('dia')">Resumen</button>
+  <button class="tab" onclick="sw('cfg')">Ajustes</button>
+</div>
+
+<div class="main">
+
+<!-- ══ NUEVO CLIENTE ══════════════════════════════════════════ -->
+<div class="sec on" id="sec-nuevo">
+  <div class="al al-er" id="al-nc-er"></div>
+  <div class="al al-ok" id="al-nc-ok"></div>
+  <div class="card">
+    <div class="ct">Datos del cliente</div>
+    <div class="f">
+      <label>Nombre completo *</label>
+      <input id="cn" placeholder="MARIA GARCIA" oninput="this.value=this.value.toUpperCase();cr()">
+      <div class="em" id="en">Obligatorio</div>
+    </div>
+    <div class="r2">
+      <div class="f"><label>Teléfono *</label><input type="tel" id="ct" placeholder="3001234567"><div class="em" id="et">Obligatorio</div></div>
+      <div class="f"><label>Barrio *</label><input id="cb" placeholder="LAS MORAS" oninput="this.value=this.value.toUpperCase()"><div class="em" id="eb">Obligatorio</div></div>
+    </div>
+    <div class="f"><label>Dirección *</label><input id="cd" placeholder="CRA. 17B # 62-46" oninput="this.value=this.value.toUpperCase()"><div class="em" id="ed">Obligatorio</div></div>
+  </div>
+  <div class="card">
+    <div class="ct">Condiciones del préstamo</div>
+    <div class="r2">
+      <div class="f"><label>Fecha préstamo *</label><input type="date" id="cf" oninput="cr()"><div class="em" id="ef">Obligatorio</div></div>
+      <div class="f"><label>Plan *</label>
+        <select id="cp" onchange="cr()">
+          <option value="">— Plan —</option>
+          <option value="Diario">Diario</option>
+          <option value="Semanal">Semanal</option>
+          <option value="Quincenal">Quincenal</option>
+        </select>
+        <div class="em" id="ep">Obligatorio</div>
+      </div>
+    </div>
+    <div class="r2">
+      <div class="f"><label>Valor prestado ($) *</label><input type="number" id="cv" placeholder="400" min="1" oninput="cr()"><div class="em" id="ev">Obligatorio</div></div>
+      <div class="f"><label>Cuota ($) *</label><input type="number" id="cc" placeholder="12" min="1" oninput="cr()"><div class="em" id="ec">Obligatorio</div></div>
+    </div>
+    <div class="f"><label>Plazo (# cuotas) *</label><input type="number" id="cpl" placeholder="45" min="1" oninput="cr()"><div class="em" id="epl">Obligatorio</div></div>
+    <div class="res" id="res">
+      <div class="res-r"><span class="rl">Cuotas × Plazo</span><span class="rv" id="r1">—</span></div>
+      <div class="res-r"><span class="rl">Interés total</span><span class="rv" id="r2x">—</span></div>
+      <div class="res-r tot"><span class="rl">Total a cobrar</span><span class="rv" id="r3">—</span></div>
+    </div>
+    <button class="btn b-az" id="btn-nc" onclick="guardarCliente()">Guardar en Google Sheets</button>
+  </div>
+</div>
+
+<!-- ══ PAGO ══════════════════════════════════════════════════ -->
+<div class="sec" id="sec-pago">
+  <div class="al al-er" id="al-pg-er"></div>
+  <div class="al al-ok" id="al-pg-ok"></div>
+  <div class="card">
+    <div class="ct">Buscar cliente</div>
+    <div class="f" style="margin-bottom:0">
+      <input id="pb" placeholder="Nombre o ID del cliente…" autocomplete="off" oninput="buscar(this.value)">
+    </div>
+    <div id="res-busq" style="margin-top:8px"></div>
+  </div>
+  <div id="frm-pago" style="display:none">
+    <div class="card">
+      <div class="ct">Datos del pago</div>
+      <div class="r2">
+        <div class="f"><label>Fecha del pago *</label><input type="date" id="pf"><div class="em" id="epf">Obligatorio</div></div>
+        <div class="f"><label>Monto ($) *</label><input type="number" id="pm" placeholder="12" min="1"><div class="em" id="epm">Obligatorio</div></div>
+      </div>
+      <button class="btn b-vd" id="btn-pg" onclick="guardarPago()">Registrar pago</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PLANILLA ═══════════════════════════════════════════════ -->
+<div class="sec" id="sec-planilla">
+  <div class="al al-er" id="al-pl-er"></div>
+  <div class="al al-ok" id="al-pl-ok"></div>
+
+  <div class="card">
+    <div class="ct">Libro de caja — <span id="pl-fecha-lbl" style="font-weight:400;text-transform:none;font-size:13px;color:var(--tx)"></span></div>
+
+    <div class="plan-auto" id="plan-auto-info">
+      <div style="margin-bottom:4px">Estos campos los calcula el Sheet automáticamente:</div>
+      <div>Cobro del día: <span id="pa-cobro">—</span> &nbsp;|&nbsp; Préstamos: <span id="pa-prest">—</span> &nbsp;|&nbsp; Saldo: <span id="pa-saldo">—</span></div>
+    </div>
+
+    <div class="r2">
+      <div class="f"><label>Gastos ($)</label><input type="number" id="pl-g" placeholder="0" min="0" oninput="calcPlanilla()"></div>
+      <div class="f"><label>Otros Gastos ($)</label><input type="number" id="pl-og" placeholder="0" min="0" oninput="calcPlanilla()"></div>
+    </div>
+    <div class="r2">
+      <div class="f"><label>Devolución ($)</label><input type="number" id="pl-dev" placeholder="0" min="0" oninput="calcPlanilla()"></div>
+      <div class="f"><label>Ahorro ($)</label><input type="number" id="pl-ah" placeholder="0" min="0" oninput="calcPlanilla()"></div>
+    </div>
+    <div class="r2">
+      <div class="f"><label>Marco ($)</label><input type="number" id="pl-marco" placeholder="0" min="0" oninput="calcPlanilla()"></div>
+      <div class="f"><label>Yeison ($)</label><input type="number" id="pl-yeison" placeholder="0" min="0" oninput="calcPlanilla()"></div>
+    </div>
+
+    <div class="plan-sec" id="pl-res" style="display:none">
+      <div class="plan-lbl">Egresos ingresados hoy</div>
+      <div style="font-size:14px; display:flex; justify-content:space-between; align-items:center">
+        <span style="color:var(--tx2)">Total egresos manuales</span>
+        <span style="font-weight:700; color:var(--rj)" id="pl-tot-eg">$0</span>
+      </div>
+    </div>
+
+    <button class="btn b-am" id="btn-pl" onclick="guardarPlanilla()">Guardar planilla del día</button>
+  </div>
+</div>
+
+<!-- ══ RESUMEN DÍA ════════════════════════════════════════════ -->
+<div class="sec" id="sec-dia">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div class="ct" style="margin:0">Cobros de hoy</div>
+      <div style="background:var(--vd);color:#fff;font-size:13px;font-weight:700;padding:4px 12px;border-radius:99px" id="total-cobros">$0</div>
+    </div>
+    <div id="lista-cobros"><div class="nores">Sin cobros registrados</div></div>
+  </div>
+  <div class="card">
+    <div class="ct">Gastos registrados hoy</div>
+    <div id="lista-gastos"><div class="nores">Sin gastos registrados</div></div>
+  </div>
+  <div class="card">
+    <div class="ct">Estadísticas</div>
+    <div class="stat-g">
+      <div class="stat-b" style="background:var(--azl)">
+        <div class="stat-n" style="color:var(--az)" id="s-npagos">0</div>
+        <div class="stat-l">Pagos</div>
+      </div>
+      <div class="stat-b" style="background:var(--vdl)">
+        <div class="stat-n" style="color:var(--vd)" id="s-tcobro">$0</div>
+        <div class="stat-l">Total cobrado</div>
+      </div>
+      <div class="stat-b" style="background:var(--rjl)">
+        <div class="stat-n" style="color:var(--rj)" id="s-tgasto">$0</div>
+        <div class="stat-l">Total gastos</div>
+      </div>
+      <div class="stat-b" style="background:var(--grl)">
+        <div class="stat-n" style="color:var(--tx)" id="s-nclientes">0</div>
+        <div class="stat-l">Clientes nuevos</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ AJUSTES ════════════════════════════════════════════════ -->
+<div class="sec" id="sec-cfg">
+  <div class="cfg-warn on" id="warn-url">Configura la URL del script para conectar con Google Sheets.</div>
+  <div class="card">
+    <div class="ct">URL del Web App</div>
+    <div class="f"><label>URL de Google Apps Script</label>
+      <input type="url" id="cfg-url" placeholder="https://script.google.com/macros/s/…" oninput="saveCfg()">
+    </div>
+    <button class="b-cfg" onclick="testConn()">Probar conexión</button>
+  </div>
+  <div class="card">
+    <div class="ct">Clientes en caché</div>
+    <div style="font-size:13px;color:var(--tx2)" id="cfg-inf">Conecta para cargar clientes.</div>
+    <button class="b-cfg" onclick="recargar()" style="margin-top:10px">Recargar clientes activos</button>
+  </div>
+</div>
+
+</div><!-- /main -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── ESTADO ──────────────────────────────────────────────────
+const SCRIPT_DEFAULT = 'https://script.google.com/macros/s/AKfycbwapwchXTHZpEXnIyqRAWJZlxPN8HUD6kPy0WzijflY3M2QxWHPP_0s5ilq5m43L9Dj/exec';
+let URL = localStorage.getItem('su') || SCRIPT_DEFAULT;
+let clientes = JSON.parse(localStorage.getItem('cl') || '[]');
+let selC = null;
+let dHoy = { cobros: [], gastos: {}, nuevos: 0 };
+const DIAS = ['dom','lun','mar','mié','jue','vie','sáb'];
+
+// ─── INIT ─────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  hoy('cf'); hoy('pf');
+  const h = new Date().toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'});
+  document.getElementById('pl-fecha-lbl').textContent = h.charAt(0).toUpperCase()+h.slice(1);
+
+  const ss = sessionStorage.getItem('dh');
+  if (ss) dHoy = JSON.parse(ss);
+
+  if (URL) {
+    document.getElementById('cfg-url').value = URL;
+    document.getElementById('warn-url').classList.remove('on');
+    recargar().then(()=>setStatus(true)).catch(()=>{ if(clientes.length)setStatus(true); else setStatus(false); });
+  }
+  if (clientes.length) document.getElementById('cfg-inf').textContent = clientes.length+' clientes en caché.';
+  renderDia();
+  cargarPlanillaHoy();
+});
+
+function hoy(id) {
+  document.getElementById(id).value = new Date().toISOString().split('T')[0];
+}
+function fechaHoy() { return new Date().toISOString().split('T')[0]; }
+
+// ─── TABS ─────────────────────────────────────────────────────
+function sw(t) {
+  ['nuevo','pago','planilla','dia','cfg'].forEach(x => {
+    document.getElementById('sec-'+x).classList.toggle('on', x===t);
+  });
+  document.querySelectorAll('.tab').forEach((b,i) => {
+    b.classList.toggle('active', ['nuevo','pago','planilla','dia','cfg'][i]===t);
+  });
+}
+
+// ─── CÁLCULO RESUMEN ──────────────────────────────────────────
+function cr() {
+  const c=+document.getElementById('cc').value||0;
+  const p=+document.getElementById('cpl').value||0;
+  const v=+document.getElementById('cv').value||0;
+  const box=document.getElementById('res');
+  if(c&&p&&v){
+    const tot=c*p;
+    document.getElementById('r1').textContent='$'+c.toLocaleString()+' × '+p;
+    document.getElementById('r2x').textContent=((tot-v)/v*100).toFixed(1)+'%';
+    document.getElementById('r3').textContent='$'+tot.toLocaleString();
+    box.style.display='block';
+  } else box.style.display='none';
+}
+
+// ─── VALIDACIÓN ──────────────────────────────────────────────
+function val(arr){
+  let ok=true;
+  arr.forEach(({i,e})=>{
+    const el=document.getElementById(i), em=document.getElementById(e);
+    if(!el.value.trim()){el.classList.add('er');em.classList.add('on');ok=false;}
+    else{el.classList.remove('er');em.classList.remove('on');}
+  });
+  return ok;
+}
+
+// ─── GUARDAR CLIENTE ─────────────────────────────────────────
+async function guardarCliente(){
+  if(!val([{i:'cn',e:'en'},{i:'ct',e:'et'},{i:'cb',e:'eb'},{i:'cd',e:'ed'},{i:'cf',e:'ef'},{i:'cp',e:'ep'},{i:'cv',e:'ev'},{i:'cc',e:'ec'},{i:'cpl',e:'epl'}])) return;
+  if(!URL){alerta('nc-er','Configura la URL en Ajustes');return;}
+  const btn=document.getElementById('btn-nc');
+  btn.disabled=true; btn.innerHTML='<div class="sp"></div> Guardando…';
+  try{
+    const r=await post({
+      accion:'nuevo_cliente',
+      nombre:document.getElementById('cn').value.trim(),
+      telefono:document.getElementById('ct').value.trim(),
+      barrio:document.getElementById('cb').value.trim(),
+      direccion:document.getElementById('cd').value.trim(),
+      fecha:document.getElementById('cf').value,
+      plan:document.getElementById('cp').value,
+      valor:document.getElementById('cv').value,
+      cuota:document.getElementById('cc').value,
+      plazo:document.getElementById('cpl').value,
+    });
+    if(r.ok){
+      alerta('nc-ok','✓ Cliente #'+r.id+' guardado correctamente');
+      toast('Cliente #'+r.id+' guardado');
+      dHoy.nuevos=(dHoy.nuevos||0)+1;
+      saveDH(); renderDia();
+      limpNC();
+      await recargar();
+    } else alerta('nc-er','Error: '+(r.error||'desconocido'));
+  }catch(e){alerta('nc-er','Sin conexión — verifica la URL del script');}
+  btn.disabled=false; btn.innerHTML='Guardar en Google Sheets';
+}
+
+function limpNC(){
+  ['cn','ct','cb','cd','cv','cc','cpl'].forEach(x=>document.getElementById(x).value='');
+  document.getElementById('cp').value='';
+  hoy('cf'); document.getElementById('res').style.display='none';
+}
+
+// ─── BUSCAR CLIENTE ──────────────────────────────────────────
+function buscar(q){
+  const cont=document.getElementById('res-busq');
+  selC=null;
+  document.getElementById('frm-pago').style.display='none';
+  if(q.length<2){cont.innerHTML='';return;}
+  const qu=q.toUpperCase();
+  const rr=clientes.filter(c=>c.nombre.includes(qu)||String(c.id).startsWith(q)).slice(0,6);
+  if(!rr.length){cont.innerHTML='<div class="nores">No encontrado. Recarga clientes en Ajustes.</div>';return;}
+  cont.innerHTML=rr.map(c=>`
+    <div class="cc" onclick="selCliente(${c.id})" id="cc-${c.id}">
+      <div class="cn">ID ${c.id} — ${c.nombre}</div>
+      <div class="ci">${c.barrio} · Plan ${c.plan} · Cuota $${c.cuota}</div>
+      <span class="cs">Saldo: $${Number(c.saldo).toLocaleString()}</span>
+    </div>`).join('');
+}
+
+function selCliente(id){
+  selC=clientes.find(c=>c.id===id);
+  document.querySelectorAll('.cc').forEach(x=>x.classList.remove('sel'));
+  const el=document.getElementById('cc-'+id);
+  if(el)el.classList.add('sel');
+  document.getElementById('pm').value=selC.cuota;
+  document.getElementById('frm-pago').style.display='block';
+  document.getElementById('al-pg-ok').classList.remove('on');
+  document.getElementById('al-pg-er').classList.remove('on');
+}
+
+// ─── GUARDAR PAGO ─────────────────────────────────────────────
+async function guardarPago(){
+  if(!selC)return;
+  if(!val([{i:'pf',e:'epf'},{i:'pm',e:'epm'}]))return;
+  if(!URL){alerta('pg-er','Configura la URL en Ajustes');return;}
+  const btn=document.getElementById('btn-pg');
+  btn.disabled=true; btn.innerHTML='<div class="sp"></div> Registrando…';
+  const fecha=document.getElementById('pf').value;
+  const monto=+document.getElementById('pm').value;
+  try{
+    const r=await post({accion:'nuevo_pago',id_cliente:selC.id,fecha,monto});
+    if(r.ok){
+      alerta('pg-ok','✓ Pago de $'+monto.toLocaleString()+' registrado para '+selC.nombre);
+      toast('Pago registrado');
+      const d=new Date(fecha+'T12:00:00');
+      if(!dHoy.cobros) dHoy.cobros=[];
+      dHoy.cobros.push({id:selC.id,nombre:selC.nombre,monto,fecha,dia:DIAS[d.getDay()]});
+      saveDH(); renderDia();
+      document.getElementById('pm').value=selC.cuota;
+      hoy('pf');
+    } else alerta('pg-er','Error: '+(r.error||'desconocido'));
+  }catch(e){alerta('pg-er','Sin conexión — verifica la URL del script');}
+  btn.disabled=false; btn.innerHTML='Registrar pago';
+}
+
+// ─── PLANILLA ─────────────────────────────────────────────────
+function calcPlanilla(){
+  const g=+document.getElementById('pl-g').value||0;
+  const og=+document.getElementById('pl-og').value||0;
+  const dev=+document.getElementById('pl-dev').value||0;
+  const ah=+document.getElementById('pl-ah').value||0;
+  const mar=+document.getElementById('pl-marco').value||0;
+  const yei=+document.getElementById('pl-yeison').value||0;
+  const tot=g+og+dev+ah+mar+yei;
+  document.getElementById('pl-tot-eg').textContent='$'+tot.toLocaleString();
+  document.getElementById('pl-res').style.display=tot>0?'block':'none';
+}
+
+function cargarPlanillaHoy(){
+  // Pre-cargar con datos guardados en sesión si existen
+  const g=dHoy.gastos||{};
+  if(Object.keys(g).length){
+    ['g','og','dev','ah','marco','yeison'].forEach(k=>{
+      const el=document.getElementById('pl-'+k);
+      if(el&&g[k]!==undefined) el.value=g[k]||'';
+    });
+    calcPlanilla();
+  }
+}
+
+async function guardarPlanilla(){
+  if(!URL){alerta('pl-er','Configura la URL en Ajustes');return;}
+  const btn=document.getElementById('btn-pl');
+  btn.disabled=true; btn.innerHTML='<div class="sp"></div> Guardando…';
+  const payload={
+    accion:'guardar_planilla',
+    fecha:fechaHoy(),
+    gastos:+document.getElementById('pl-g').value||0,
+    otrosGastos:+document.getElementById('pl-og').value||0,
+    devolucion:+document.getElementById('pl-dev').value||0,
+    ahorro:+document.getElementById('pl-ah').value||0,
+    marco:+document.getElementById('pl-marco').value||0,
+    yeison:+document.getElementById('pl-yeison').value||0,
+  };
+  try{
+    const r=await post(payload);
+    if(r.ok){
+      alerta('pl-ok','✓ Planilla guardada en fila '+r.fila+(r.nueva?' (fila nueva)':' (actualizada)'));
+      toast('Planilla guardada');
+      dHoy.gastos={g:payload.gastos,og:payload.otrosGastos,dev:payload.devolucion,ah:payload.ahorro,marco:payload.marco,yeison:payload.yeison};
+      saveDH(); renderDia();
+    } else alerta('pl-er','Error: '+(r.error||'desconocido'));
+  }catch(e){alerta('pl-er','Sin conexión — verifica la URL del script');}
+  btn.disabled=false; btn.innerHTML='Guardar planilla del día';
+}
+
+// ─── RENDER RESUMEN DÍA ───────────────────────────────────────
+function renderDia(){
+  const cobros=dHoy.cobros||[];
+  const gastos=dHoy.gastos||{};
+  const totalCobro=cobros.reduce((s,p)=>s+p.monto,0);
+  const totalGasto=Object.values(gastos).reduce((s,v)=>s+(+v||0),0);
+
+  document.getElementById('total-cobros').textContent='$'+totalCobro.toLocaleString();
+  document.getElementById('s-npagos').textContent=cobros.length;
+  document.getElementById('s-tcobro').textContent='$'+totalCobro.toLocaleString();
+  document.getElementById('s-tgasto').textContent='$'+totalGasto.toLocaleString();
+  document.getElementById('s-nclientes').textContent=dHoy.nuevos||0;
+
+  const lc=document.getElementById('lista-cobros');
+  lc.innerHTML=cobros.length
+    ? [...cobros].reverse().map(p=>`<div class="pi"><div><div class="pin">${p.nombre}</div><div class="pim">ID ${p.id} · ${p.dia}</div></div><div class="piv">$${p.monto.toLocaleString()}</div></div>`).join('')
+    : '<div class="nores">Sin cobros registrados</div>';
+
+  const lg=document.getElementById('lista-gastos');
+  const gLabels={g:'Gastos',og:'Otros Gastos',dev:'Devolución',ah:'Ahorro',marco:'Marco',yeison:'Yeison'};
+  const gEntries=Object.entries(gastos).filter(([k,v])=>+v>0);
+  lg.innerHTML=gEntries.length
+    ? gEntries.map(([k,v])=>`<div class="pi"><div class="pin">${gLabels[k]||k}</div><div class="piv gasto">$${(+v).toLocaleString()}</div></div>`).join('')
+    : '<div class="nores">Sin gastos registrados</div>';
+}
+
+// ─── CONFIG ───────────────────────────────────────────────────
+function saveCfg(){
+  URL=document.getElementById('cfg-url').value.trim();
+  localStorage.setItem('su',URL);
+  document.getElementById('warn-url').classList.toggle('on',!URL);
+}
+
+async function testConn(){
+  if(!URL){toast('Pega primero la URL');return;}
+  const btn=event.target; btn.textContent='Probando…';
+  try{
+    await recargar();
+    setStatus(true); toast('✓ Conexión exitosa'); btn.textContent='✓ Conectado';
+  }catch(e){
+    setStatus(false); toast('Error de conexión'); btn.textContent='Probar conexión';
+  }
+}
+
+async function recargar(){
+  const r=await fetch(URL);
+  const d=await r.json();
+  if(d.ok){
+    clientes=d.clientes;
+    localStorage.setItem('cl',JSON.stringify(clientes));
+    document.getElementById('cfg-inf').textContent=clientes.length+' clientes activos cargados.';
+    setStatus(true);
+    // Si hay datos de planilla de hoy del server, mostrarlos en los campos automáticos
+    if(d.planillaHoy){
+      document.getElementById('pa-cobro').textContent='calculado por Sheet';
+      document.getElementById('pa-prest').textContent='calculado por Sheet';
+      document.getElementById('pa-saldo').textContent='calculado por Sheet';
+    }
+  } else throw new Error(d.error);
+}
+
+function setStatus(on){
+  document.getElementById('st').innerHTML=on
+    ?'<span class="dot dot-on"></span>Conectado'
+    :'<span class="dot dot-off"></span>Sin conectar';
+}
+
+// ─── HTTP ─────────────────────────────────────────────────────
+async function post(payload){
+  const r=await fetch(URL,{method:'POST',body:JSON.stringify(payload),headers:{'Content-Type':'application/json'}});
+  return r.json();
+}
+
+// ─── HELPERS ──────────────────────────────────────────────────
+function alerta(id,msg){
+  const el=document.getElementById('al-'+id);
+  el.textContent=msg; el.classList.add('on');
+  setTimeout(()=>el.classList.remove('on'),5000);
+}
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('on');
+  setTimeout(()=>t.classList.remove('on'),2500);
+}
+function saveDH(){
+  sessionStorage.setItem('dh',JSON.stringify(dHoy));
+}
+</script>
+</body>
+</html>
